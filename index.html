@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema de Clínica</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Helvetica Neue',Arial,sans-serif;color:#1a1a1a;background:#f5f5f3;min-height:100vh}
+.app{max-width:980px;margin:0 auto;padding:1.5rem 1rem}
+header{margin-bottom:1.5rem}
+header h1{font-size:22px;font-weight:500;color:#1a1a1a}
+header p{font-size:13px;color:#888;margin-top:2px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1.5rem;border-bottom:1px solid #e5e5e0;padding-bottom:1rem}
+.tab{padding:7px 14px;border-radius:8px;border:1px solid #e5e5e0;background:#fff;cursor:pointer;font-size:13px;color:#666;transition:all .15s}
+.tab.active{background:#1D9E75;color:#fff;border-color:#1D9E75}
+.tab:hover:not(.active){background:#f5f5f3}
+.section{display:none}.section.active{display:block}
+h2{font-size:18px;font-weight:500;margin-bottom:1rem;color:#1a1a1a}
+h3{font-size:15px;font-weight:500;margin-bottom:.75rem;color:#1a1a1a}
+h4{font-size:12px;font-weight:500;color:#888;margin-bottom:.5rem;padding-bottom:.4rem;border-bottom:1px solid #e5e5e0;text-transform:uppercase;letter-spacing:.04em}
+.card{background:#fff;border:1px solid #e5e5e0;border-radius:12px;padding:1rem 1.25rem;margin-bottom:1rem}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:1rem}
+.form-group{display:flex;flex-direction:column;gap:4px}
+label{font-size:12px;color:#888;font-weight:500}
+input,select,textarea{padding:7px 10px;border:1px solid #e5e5e0;border-radius:8px;font-size:13px;background:#fff;color:#1a1a1a;width:100%;font-family:inherit}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#1D9E75;box-shadow:0 0 0 3px rgba(29,158,117,.08)}
+input:disabled{opacity:.4;cursor:not-allowed;background:#f5f5f3}
+.btn{padding:7px 16px;border-radius:8px;border:1px solid #e5e5e0;cursor:pointer;font-size:13px;font-weight:500;transition:all .15s;font-family:inherit}
+.btn-primary{background:#1D9E75;color:#fff;border-color:#1D9E75}
+.btn-primary:hover{background:#085041}
+.btn-danger{background:#FAECE7;color:#D85A30;border-color:#D85A30}
+.btn-secondary{background:#f5f5f3;color:#1a1a1a;border-color:#e5e5e0}
+.btn-secondary:hover{background:#fff}
+.btn-sm{padding:4px 10px;font-size:12px}
+.btn-cep{padding:7px 12px;border-radius:8px;border:1px solid #1D9E75;background:#E1F5EE;color:#085041;cursor:pointer;font-size:12px;font-weight:500;white-space:nowrap;transition:all .15s;font-family:inherit}
+.btn-cep:hover{background:#1D9E75;color:#fff}
+.tag{display:inline-block;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:500}
+.tag-teal{background:#E1F5EE;color:#085041}
+.tag-amber{background:#FAEEDA;color:#BA7517}
+.tag-blue{background:#E6F1FB;color:#185FA5}
+.tag-coral{background:#FAECE7;color:#D85A30}
+.tag-green{background:#EAF3DE;color:#3B6D11}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;padding:8px 10px;font-size:11px;font-weight:500;color:#888;border-bottom:1px solid #e5e5e0;text-transform:uppercase;letter-spacing:.05em}
+td{padding:8px 10px;border-bottom:1px solid #e5e5e0;color:#1a1a1a;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#fafaf8}
+.empty{text-align:center;padding:2rem;color:#bbb;font-size:13px}
+.alert{padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:1rem;line-height:1.5}
+.alert-error{background:#FAECE7;color:#D85A30;border:1px solid #D85A30}
+.alert-success{background:#E1F5EE;color:#085041;border:1px solid #1D9E75}
+.alert-warn{background:#FAEEDA;color:#BA7517;border:1px solid #BA7517}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:1rem}
+.stat{background:#fff;border:1px solid #e5e5e0;border-radius:10px;padding:12px 14px}
+.stat-num{font-size:22px;font-weight:500;line-height:1.2}
+.stat-lbl{font-size:11px;color:#888;margin-top:3px}
+.conflict-badge{background:#FAECE7;color:#D85A30;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:500}
+.ok-badge{background:#E1F5EE;color:#085041;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:500}
+.holiday-chip{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;background:#E6F1FB;color:#185FA5;border-radius:999px;font-size:11px;margin:2px}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:8px}
+.divider{border:none;border-top:1px solid #e5e5e0;margin:1rem 0}
+.resp-block{font-size:12px;color:#888;margin-top:3px;line-height:1.6}
+.cep-row{display:flex;gap:8px;align-items:flex-end}
+.cep-loading{font-size:11px;color:#888;margin-top:3px}
+.pac-search-wrap{position:relative}
+.pac-dropdown{position:absolute;top:calc(100% + 2px);left:0;right:0;background:#fff;border:1px solid #e5e5e0;border-radius:8px;z-index:100;max-height:180px;overflow-y:auto;display:none;box-shadow:0 4px 16px rgba(0,0,0,.08)}
+.pac-option{padding:8px 10px;font-size:13px;cursor:pointer;border-bottom:1px solid #f0f0ee}
+.pac-option:last-child{border-bottom:none}
+.pac-option:hover{background:#f5f5f3}
+.pac-selected{display:flex;align-items:center;gap:6px;padding:6px 10px;background:#E1F5EE;border-radius:8px;font-size:12px;color:#085041;margin-top:4px}
+.pac-selected .remove{cursor:pointer;font-size:16px;margin-left:auto;color:#1D9E75}
+/* Grade semanal */
+.week-grid{width:100%;border-collapse:collapse;margin-bottom:1rem}
+.week-grid th{padding:8px 10px;font-size:11px;font-weight:500;color:#888;text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid #e5e5e0;text-align:left}
+.week-grid td{padding:7px 8px;border-bottom:1px solid #f0f0ee;vertical-align:middle}
+.week-grid tr:last-child td{border-bottom:none}
+.week-grid tr.day-row.active-row{background:#E1F5EE}
+.day-label{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;cursor:pointer;user-select:none}
+.day-cb{width:16px;height:16px;cursor:pointer;accent-color:#1D9E75}
+.week-grid input[type=time]{width:115px;padding:5px 8px;font-size:12px}
+.valor-wrap{display:flex;align-items:center;gap:6px}
+.valor-prefix{font-size:13px;color:#888;font-weight:500;white-space:nowrap}
+.valor-wrap input{flex:1}
+.day-chips{display:flex;flex-wrap:wrap;gap:3px}
+.day-chip{padding:2px 7px;background:#E1F5EE;color:#085041;border-radius:999px;font-size:11px;font-weight:500}
+/* Cálculo Sessões */
+.sessao-row-feriado td{background:#FAEEDA!important}
+.sessao-row-feriado:hover td{background:#f5dba0!important}
+.nf-info{background:#EAF3DE;border:1px solid #639922;border-radius:8px;padding:12px 16px;font-size:13px;margin-top:.5rem}
+.nf-row{display:flex;justify-content:space-between;align-items:center;padding:4px 0}
+.nf-row-bold{font-weight:500;border-top:1px solid #97C459;margin-top:6px;padding-top:8px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;margin-bottom:.75rem;align-items:center}
+.legend-item{display:flex;align-items:center;gap:5px}
+.legend-dot{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Sistema de Clínica</h1>
+    <p>Gestão de pacientes, profissionais e agendamentos</p>
+  </header>
+
+  <nav>
+    <button class="tab active" onclick="showTab('pacientes')">Pacientes</button>
+    <button class="tab" onclick="showTab('profissionais')">Profissionais</button>
+    <button class="tab" onclick="showTab('horarios')">Horários</button>
+    <button class="tab" onclick="showTab('conflitos')">Conflitos</button>
+    <button class="tab" onclick="showTab('historico')">Histórico</button>
+    <button class="tab" onclick="showTab('calculo')">Cálculo Sessões</button>
+    <button class="tab" onclick="showTab('feriados')">Feriados</button>
+  </nav>
+
+  <!-- PACIENTES -->
+  <div id="pacientes" class="section active">
+    <div class="section-header"><h2>Pacientes</h2></div>
+    <div class="card">
+      <h3>Novo paciente</h3>
+      <h4>Dados do paciente</h4>
+      <div class="form-grid">
+        <div class="form-group"><label>Nome completo</label><input id="p-nome" placeholder="Nome do paciente"></div>
+        <div class="form-group"><label>CPF</label><input id="p-cpf" placeholder="000.000.000-00" maxlength="14"></div>
+        <div class="form-group"><label>Data de nascimento</label><input id="p-nasc" type="date"></div>
+        <div class="form-group"><label>Telefone</label><input id="p-tel" placeholder="(11) 99999-9999"></div>
+        <div class="form-group"><label>Email</label><input id="p-email" placeholder="email@exemplo.com"></div>
+        <div class="form-group"><label>Convênio</label>
+          <select id="p-conv"><option value="">Particular</option><option>Unimed</option><option>Bradesco Saúde</option><option>Amil</option><option>SulAmérica</option><option>Outro</option></select>
+        </div>
+      </div>
+      <hr class="divider">
+      <h4>Dados do responsável</h4>
+      <div class="form-grid">
+        <div class="form-group"><label>Nome do responsável</label><input id="p-resp-nome" placeholder="Nome completo"></div>
+        <div class="form-group"><label>Telefone do responsável</label><input id="p-resp-tel" placeholder="(11) 99999-9999"></div>
+        <div class="form-group"><label>Email do responsável</label><input id="p-resp-email" placeholder="email@exemplo.com"></div>
+      </div>
+      <div id="p-alert"></div>
+      <button class="btn btn-primary" onclick="addPaciente()">Cadastrar paciente</button>
+    </div>
+    <div class="card"><h3>Pacientes cadastrados</h3><div id="p-list"></div></div>
+  </div>
+
+  <!-- PROFISSIONAIS -->
+  <div id="profissionais" class="section">
+    <div class="section-header"><h2>Profissionais</h2></div>
+    <div class="card">
+      <h3>Novo profissional</h3>
+      <h4>Dados profissionais</h4>
+      <div class="form-grid">
+        <div class="form-group"><label>Nome completo</label><input id="pr-nome" placeholder="Nome do profissional"></div>
+        <div class="form-group"><label>CRM / CRP / CRO</label><input id="pr-crm" placeholder="CRM-SP 123456"></div>
+        <div class="form-group"><label>Especialidade</label>
+          <select id="pr-esp"><option value="">Selecione</option><option>Clínica Geral</option><option>Cardiologia</option><option>Dermatologia</option><option>Ortopedia</option><option>Psicologia</option><option>Nutrição</option><option>Fisioterapia</option><option>Outra</option></select>
+        </div>
+        <div class="form-group"><label>Telefone</label><input id="pr-tel" placeholder="(11) 99999-9999"></div>
+      </div>
+      <hr class="divider">
+      <h4>Vínculo com paciente</h4>
+      <div class="form-group" style="margin-bottom:1rem">
+        <label>Buscar paciente cadastrado</label>
+        <div class="pac-search-wrap">
+          <input id="pr-pac-search" placeholder="Digite o nome do paciente..." oninput="searchPaciente()" autocomplete="off">
+          <div class="pac-dropdown" id="pr-pac-dropdown"></div>
+        </div>
+        <div id="pr-pac-selected"></div>
+      </div>
+      <hr class="divider">
+      <h4>Dados da empresa</h4>
+      <div class="form-grid">
+        <div class="form-group"><label>Nome da empresa</label><input id="pr-empresa" placeholder="Razão social ou nome fantasia"></div>
+        <div class="form-group"><label>CNPJ</label><input id="pr-cnpj" placeholder="00.000.000/0000-00" maxlength="18" oninput="maskCNPJ(this)"></div>
+      </div>
+      <hr class="divider">
+      <h4>Endereço</h4>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>CEP</label>
+          <div class="cep-row">
+            <input id="pr-cep" placeholder="00000-000" maxlength="9" oninput="maskCEP(this)" style="flex:1">
+            <button class="btn-cep" onclick="buscarCEP()">Buscar CEP</button>
+          </div>
+          <div id="cep-status" class="cep-loading"></div>
+        </div>
+        <div class="form-group"><label>Endereço resumido</label><input id="pr-endereco" placeholder="Rua, Av., número..."></div>
+        <div class="form-group"><label>Complemento</label><input id="pr-complemento" placeholder="Apto, sala, bloco..."></div>
+        <div class="form-group"><label>Bairro</label><input id="pr-bairro" placeholder="Bairro"></div>
+        <div class="form-group"><label>Cidade</label><input id="pr-cidade" placeholder="Cidade"></div>
+        <div class="form-group"><label>Estado</label>
+          <select id="pr-estado"><option value="">UF</option><option>AC</option><option>AL</option><option>AP</option><option>AM</option><option>BA</option><option>CE</option><option>DF</option><option>ES</option><option>GO</option><option>MA</option><option>MT</option><option>MS</option><option>MG</option><option>PA</option><option>PB</option><option>PR</option><option>PE</option><option>PI</option><option>RJ</option><option>RN</option><option>RS</option><option>RO</option><option>RR</option><option>SC</option><option selected>SP</option><option>SE</option><option>TO</option></select>
+        </div>
+      </div>
+      <div id="pr-alert"></div>
+      <button class="btn btn-primary" onclick="addProfissional()">Cadastrar profissional</button>
+    </div>
+    <div class="card"><h3>Profissionais cadastrados</h3><div id="pr-list"></div></div>
+  </div>
+
+  <!-- HORÁRIOS -->
+  <div id="horarios" class="section">
+    <div class="section-header"><h2>Horários de Atendimento</h2></div>
+    <div class="card">
+      <h3>Novo agendamento</h3>
+      <h4>Profissional e paciente</h4>
+      <div class="form-grid" style="margin-bottom:1rem">
+        <div class="form-group"><label>Profissional</label><select id="h-prof" onchange="onProfChange()"><option value="">Selecione</option></select></div>
+        <div class="form-group"><label>Paciente</label><select id="h-pac"><option value="">Selecione</option></select></div>
+        <div class="form-group">
+          <label>Valor por consulta (R$)</label>
+          <div class="valor-wrap"><span class="valor-prefix">R$</span><input id="h-valor" type="number" min="0" step="0.01" placeholder="0,00"></div>
+        </div>
+        <div class="form-group"><label>Tipo</label>
+          <select id="h-tipo"><option>Consulta</option><option>Retorno</option><option>Exame</option><option>Procedimento</option></select>
+        </div>
+        <div class="form-group"><label>Observações</label><input id="h-obs" placeholder="Opcional"></div>
+      </div>
+      <hr class="divider">
+      <h4>Dias e horários de atendimento</h4>
+      <table class="week-grid">
+        <thead><tr><th style="width:36px"></th><th style="width:140px">Dia</th><th>Início</th><th>Término</th></tr></thead>
+        <tbody id="week-tbody"></tbody>
+      </table>
+      <div id="h-alert"></div>
+      <button class="btn btn-primary" onclick="addHorario()">Salvar agendamento</button>
+    </div>
+    <div class="card"><h3>Agendamentos</h3><div id="h-list"></div></div>
+  </div>
+
+  <!-- CONFLITOS -->
+  <div id="conflitos" class="section">
+    <div class="section-header"><h2>Verificação de Conflitos</h2></div>
+    <div class="stats-grid" id="conf-stats"></div>
+    <div class="card"><h3>Análise de conflitos por profissional</h3><div id="conf-list"></div></div>
+    <div class="card"><h3>Agendamentos em feriados</h3><div id="feriado-conf-list"></div></div>
+  </div>
+
+  <!-- HISTÓRICO -->
+  <div id="historico" class="section">
+    <div class="section-header">
+      <h2>Histórico de Atendimentos</h2>
+      <button class="btn btn-sm btn-secondary" onclick="exportCSV()">Exportar CSV</button>
+    </div>
+    <div class="card">
+      <div class="form-grid" style="margin-bottom:.5rem">
+        <div class="form-group"><label>Filtrar por profissional</label><select id="hist-prof" onchange="renderHistorico()"><option value="">Todos</option></select></div>
+        <div class="form-group"><label>Filtrar por paciente</label><select id="hist-pac" onchange="renderHistorico()"><option value="">Todos</option></select></div>
+      </div>
+    </div>
+    <div class="card"><div id="hist-list"></div></div>
+  </div>
+
+  <!-- CÁLCULO SESSÕES -->
+  <div id="calculo" class="section">
+    <div class="section-header"><h2>Cálculo de Sessões</h2></div>
+    <div class="card">
+      <h4>Parâmetros do cálculo</h4>
+      <div class="form-grid">
+        <div class="form-group"><label>Paciente</label><select id="calc-pac" onchange="onCalcChange()"><option value="">Selecione</option></select></div>
+        <div class="form-group"><label>Profissional</label><select id="calc-prof" onchange="onCalcChange()"><option value="">Selecione</option></select></div>
+        <div class="form-group"><label>Data de início</label><input id="calc-ini" type="date" onchange="onCalcChange()"></div>
+        <div class="form-group"><label>Data final</label><input id="calc-fim" type="date" onchange="onCalcChange()"></div>
+        <div class="form-group">
+          <label>Valor da NF (R$)</label>
+          <div class="valor-wrap"><span class="valor-prefix">R$</span><input id="calc-nf" type="number" min="0" step="0.01" placeholder="0,00" oninput="recalcNF()"></div>
+        </div>
+      </div>
+      <div id="calc-alert"></div>
+    </div>
+    <div id="calc-result" style="display:none">
+      <div class="stats-grid" id="calc-stats"></div>
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem;flex-wrap:wrap;gap:8px">
+          <h3 style="margin:0">Sessões no período</h3>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn btn-sm btn-secondary" onclick="toggleFeriados()">Ocultar/mostrar feriados</button>
+            <button class="btn btn-sm btn-primary" onclick="exportCalcCSV()">Exportar CSV</button>
+          </div>
+        </div>
+        <div class="legend">
+          <div class="legend-item"><div class="legend-dot" style="background:#FAEEDA;border:1px solid #BA7517"></div><span style="color:#888;font-size:12px">Feriado nacional</span></div>
+          <div class="legend-item"><div class="legend-dot" style="background:#E1F5EE;border:1px solid #1D9E75"></div><span style="color:#888;font-size:12px">Sessão normal</span></div>
+        </div>
+        <div id="calc-table"></div>
+      </div>
+      <div class="card">
+        <h3>Resumo financeiro</h3>
+        <div id="calc-financeiro"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FERIADOS -->
+  <div id="feriados" class="section">
+    <div class="section-header"><h2>Feriados Nacionais</h2></div>
+    <div class="card"><h3>Feriados cadastrados</h3><div id="fer-list"></div></div>
+    <div class="card">
+      <h3>Adicionar feriado</h3>
+      <div class="form-grid">
+        <div class="form-group"><label>Data</label><input id="fer-data" type="date"></div>
+        <div class="form-group"><label>Descrição</label><input id="fer-desc" placeholder="Nome do feriado"></div>
+      </div>
+      <button class="btn btn-primary" onclick="addFeriado()">Adicionar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let pacientes=[],profissionais=[],horarios=[],feriados=[];
+let prPacSelecionado=null;
+let calcSessoes=[];
+let mostrarFeriados=true;
+
+const DIAS=[
+  {key:'seg',label:'Segunda-feira',jsDay:1},
+  {key:'ter',label:'Terça-feira',jsDay:2},
+  {key:'qua',label:'Quarta-feira',jsDay:3},
+  {key:'qui',label:'Quinta-feira',jsDay:4},
+  {key:'sex',label:'Sexta-feira',jsDay:5},
+  {key:'sab',label:'Sábado',jsDay:6}
+];
+
+const feriadosPadrao=[
+  {data:'2025-01-01',desc:'Confraternização Universal'},{data:'2025-04-18',desc:'Sexta-feira Santa'},
+  {data:'2025-04-21',desc:'Tiradentes'},{data:'2025-05-01',desc:'Dia do Trabalho'},
+  {data:'2025-06-19',desc:'Corpus Christi'},{data:'2025-09-07',desc:'Independência do Brasil'},
+  {data:'2025-10-12',desc:'Nossa Senhora Aparecida'},{data:'2025-11-02',desc:'Finados'},
+  {data:'2025-11-15',desc:'Proclamação da República'},{data:'2025-12-25',desc:'Natal'},
+  {data:'2026-01-01',desc:'Confraternização Universal'},{data:'2026-04-03',desc:'Sexta-feira Santa'},
+  {data:'2026-04-21',desc:'Tiradentes'},{data:'2026-05-01',desc:'Dia do Trabalho'},
+  {data:'2026-06-04',desc:'Corpus Christi'},{data:'2026-09-07',desc:'Independência do Brasil'},
+  {data:'2026-10-12',desc:'Nossa Senhora Aparecida'},{data:'2026-11-02',desc:'Finados'},
+  {data:'2026-11-15',desc:'Proclamação da República'},{data:'2026-12-25',desc:'Natal'}
+];
+feriados=[...feriadosPadrao];
+
+function buildWeekGrid(){
+  const tbody=document.getElementById('week-tbody');
+  tbody.innerHTML=DIAS.map(d=>`
+    <tr class="day-row" id="row-${d.key}">
+      <td><input type="checkbox" class="day-cb" id="cb-${d.key}" onchange="toggleDay('${d.key}')"></td>
+      <td><label class="day-label" for="cb-${d.key}">${d.label}</label></td>
+      <td><input type="time" id="ini-${d.key}" value="08:00" disabled></td>
+      <td><input type="time" id="fim-${d.key}" value="18:00" disabled></td>
+    </tr>`).join('');
+}
+
+function toggleDay(key){
+  const cb=document.getElementById('cb-'+key);
+  document.getElementById('ini-'+key).disabled=!cb.checked;
+  document.getElementById('fim-'+key).disabled=!cb.checked;
+  document.getElementById('row-'+key).classList.toggle('active-row',cb.checked);
+}
+
+function showTab(t){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  document.getElementById(t).classList.add('active');
+  document.querySelectorAll('.tab').forEach(b=>{if(b.getAttribute('onclick').includes("'"+t+"'"))b.classList.add('active')});
+  if(t==='conflitos')renderConflitos();
+  if(t==='historico')renderHistorico();
+  if(t==='feriados')renderFeriados();
+  if(t==='calculo'){updateCalcSelects();renderCalculo();}
+}
+
+function showAlert(id,msg,type='error'){
+  const el=document.getElementById(id);
+  el.innerHTML=`<div class="alert alert-${type}">${msg}</div>`;
+  setTimeout(()=>{if(el)el.innerHTML=''},4000);
+}
+
+function fmtData(d){if(!d)return'';const[y,m,dia]=d.split('-');return`${dia}/${m}/${y}`}
+function fmtDataFull(date){
+  const ds=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+  const ms=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+  return`${ds[date.getDay()]}, ${String(date.getDate()).padStart(2,'0')} ${ms[date.getMonth()]} ${date.getFullYear()}`;
+}
+function isFeriado(d){return feriados.some(f=>f.data===d)}
+function getFeriadoDesc(d){const f=feriados.find(f=>f.data===d);return f?f.desc:null}
+function fmtValor(v){if(!v&&v!==0)return'—';return'R$ '+parseFloat(v).toFixed(2).replace('.',',')}
+function dateToStr(d){return d.toISOString().slice(0,10)}
+
+function maskCNPJ(el){
+  let v=el.value.replace(/\D/g,'').substring(0,14);
+  v=v.replace(/^(\d{2})(\d)/,'$1.$2').replace(/^(\d{2})\.(\d{3})(\d)/,'$1.$2.$3')
+     .replace(/\.(\d{3})(\d)/,'.$1/$2').replace(/(\d{4})(\d)/,'$1-$2');
+  el.value=v;
+}
+function maskCEP(el){
+  let v=el.value.replace(/\D/g,'').substring(0,8);
+  if(v.length>5)v=v.substring(0,5)+'-'+v.substring(5);
+  el.value=v;
+}
+
+async function buscarCEP(){
+  const cep=document.getElementById('pr-cep').value.replace(/\D/g,'');
+  const status=document.getElementById('cep-status');
+  if(cep.length!==8){status.textContent='CEP inválido.';status.style.color='#D85A30';return}
+  status.textContent='Buscando...';status.style.color='#888';
+  try{
+    const r=await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+    const d=await r.json();
+    if(d.erro){status.textContent='CEP não encontrado.';status.style.color='#D85A30';return}
+    document.getElementById('pr-endereco').value=d.logradouro||'';
+    document.getElementById('pr-bairro').value=d.bairro||'';
+    document.getElementById('pr-cidade').value=d.localidade||'';
+    const est=document.getElementById('pr-estado');
+    for(let i=0;i<est.options.length;i++)if(est.options[i].value===d.uf){est.selectedIndex=i;break}
+    status.textContent='Endereço preenchido automaticamente.';status.style.color='#1D9E75';
+    setTimeout(()=>status.textContent='',3000);
+  }catch(e){status.textContent='Erro ao buscar CEP. Verifique sua conexão.';status.style.color='#D85A30';}
+}
+
+function onProfChange(){
+  const profId=document.getElementById('h-prof').value;
+  const prof=profissionais.find(p=>p.id==profId);
+  if(prof&&prof.valorConsulta)document.getElementById('h-valor').value=prof.valorConsulta;
+}
+
+function searchPaciente(){
+  const q=document.getElementById('pr-pac-search').value.toLowerCase().trim();
+  const dd=document.getElementById('pr-pac-dropdown');
+  if(!q){dd.style.display='none';return}
+  const results=pacientes.filter(p=>p.nome.toLowerCase().includes(q));
+  if(!results.length){dd.style.display='none';return}
+  dd.innerHTML=results.map(p=>`<div class="pac-option" onclick="selectPaciente(${p.id},'${p.nome.replace(/'/g,"\\'")}')"><strong>${p.nome}</strong> <span style="font-size:11px;color:#888;margin-left:6px">${p.cpf}</span></div>`).join('');
+  dd.style.display='block';
+}
+function selectPaciente(id,nome){
+  prPacSelecionado={id,nome};
+  document.getElementById('pr-pac-search').value='';
+  document.getElementById('pr-pac-dropdown').style.display='none';
+  document.getElementById('pr-pac-selected').innerHTML=`<div class="pac-selected">&#128100; ${nome} <span class="remove" onclick="clearPaciente()">×</span></div>`;
+}
+function clearPaciente(){
+  prPacSelecionado=null;
+  document.getElementById('pr-pac-selected').innerHTML='';
+  document.getElementById('pr-pac-search').value='';
+}
+document.addEventListener('click',function(e){
+  if(!e.target.closest('.pac-search-wrap'))document.getElementById('pr-pac-dropdown').style.display='none';
+});
+
+function addPaciente(){
+  const nome=document.getElementById('p-nome').value.trim();
+  const cpf=document.getElementById('p-cpf').value.trim();
+  const nasc=document.getElementById('p-nasc').value;
+  const tel=document.getElementById('p-tel').value.trim();
+  const email=document.getElementById('p-email').value.trim();
+  const conv=document.getElementById('p-conv').value;
+  const respNome=document.getElementById('p-resp-nome').value.trim();
+  const respTel=document.getElementById('p-resp-tel').value.trim();
+  const respEmail=document.getElementById('p-resp-email').value.trim();
+  if(!nome||!cpf){showAlert('p-alert','Nome e CPF são obrigatórios.');return}
+  if(pacientes.some(p=>p.cpf===cpf)){showAlert('p-alert','CPF já cadastrado.');return}
+  pacientes.push({id:Date.now(),nome,cpf,nasc,tel,email,conv,respNome,respTel,respEmail});
+  ['p-nome','p-cpf','p-nasc','p-tel','p-email','p-resp-nome','p-resp-tel','p-resp-email'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('p-conv').value='';
+  showAlert('p-alert','Paciente cadastrado com sucesso!','success');
+  renderPacientes();updateSelects();
+}
+function renderPacientes(){
+  const el=document.getElementById('p-list');
+  if(!pacientes.length){el.innerHTML='<p class="empty">Nenhum paciente cadastrado.</p>';return}
+  el.innerHTML=`<table><thead><tr><th>Nome</th><th>CPF</th><th>Nascimento</th><th>Convênio</th><th>Contato</th><th>Responsável</th><th></th></tr></thead><tbody>${pacientes.map(p=>`
+    <tr><td>${p.nome}</td><td>${p.cpf}</td><td>${fmtData(p.nasc)||'—'}</td>
+    <td>${p.conv||'<span class="tag tag-amber">Particular</span>'}</td>
+    <td>${[p.tel,p.email].filter(Boolean).join('<br>')||'—'}</td>
+    <td>${p.respNome?`<strong>${p.respNome}</strong><div class="resp-block">${[p.respTel,p.respEmail].filter(Boolean).join('<br>')}</div>`:'—'}</td>
+    <td><button class="btn btn-danger btn-sm" onclick="delPaciente(${p.id})">Remover</button></td></tr>`).join('')}</tbody></table>`;
+}
+function delPaciente(id){
+  if(!confirm('Remover este paciente?'))return;
+  pacientes=pacientes.filter(p=>p.id!==id);renderPacientes();updateSelects();
+}
+
+function addProfissional(){
+  const nome=document.getElementById('pr-nome').value.trim();
+  const crm=document.getElementById('pr-crm').value.trim();
+  const esp=document.getElementById('pr-esp').value;
+  const tel=document.getElementById('pr-tel').value.trim();
+  const empresa=document.getElementById('pr-empresa').value.trim();
+  const cnpj=document.getElementById('pr-cnpj').value.trim();
+  const cep=document.getElementById('pr-cep').value.trim();
+  const endereco=document.getElementById('pr-endereco').value.trim();
+  const complemento=document.getElementById('pr-complemento').value.trim();
+  const bairro=document.getElementById('pr-bairro').value.trim();
+  const cidade=document.getElementById('pr-cidade').value.trim();
+  const estado=document.getElementById('pr-estado').value;
+  if(!nome||!esp){showAlert('pr-alert','Nome e especialidade são obrigatórios.');return}
+  profissionais.push({id:Date.now(),nome,crm,esp,tel,empresa,cnpj,cep,endereco,complemento,bairro,cidade,estado,pacVinculo:prPacSelecionado?{...prPacSelecionado}:null});
+  ['pr-nome','pr-crm','pr-tel','pr-empresa','pr-cnpj','pr-cep','pr-endereco','pr-complemento','pr-bairro','pr-cidade'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('pr-esp').value='';document.getElementById('pr-estado').value='SP';
+  document.getElementById('cep-status').textContent='';clearPaciente();
+  showAlert('pr-alert','Profissional cadastrado com sucesso!','success');
+  renderProfissionais();updateSelects();
+}
+function renderProfissionais(){
+  const el=document.getElementById('pr-list');
+  if(!profissionais.length){el.innerHTML='<p class="empty">Nenhum profissional cadastrado.</p>';return}
+  el.innerHTML=`<table><thead><tr><th>Nome</th><th>Registro</th><th>Especialidade</th><th>Empresa / CNPJ</th><th>Endereço</th><th>Paciente vinculado</th><th></th></tr></thead><tbody>${profissionais.map(p=>{
+    const end=[p.endereco,p.complemento,p.bairro,[p.cidade,p.estado].filter(Boolean).join(' — ')].filter(Boolean).join(', ');
+    return`<tr><td>${p.nome}<div class="resp-block">${p.tel||''}</div></td><td>${p.crm||'—'}</td>
+    <td><span class="tag tag-teal">${p.esp}</span></td>
+    <td>${p.empresa?`<strong>${p.empresa}</strong>`:'—'}<div class="resp-block">${p.cnpj||''}</div></td>
+    <td style="font-size:12px">${end||'—'}<div class="resp-block">${p.cep||''}</div></td>
+    <td>${p.pacVinculo?`<span class="tag tag-blue">${p.pacVinculo.nome}</span>`:'—'}</td>
+    <td><button class="btn btn-danger btn-sm" onclick="delProfissional(${p.id})">Remover</button></td></tr>`;
+  }).join('')}</tbody></table>`;
+}
+function delProfissional(id){
+  if(!confirm('Remover este profissional?'))return;
+  profissionais=profissionais.filter(p=>p.id!==id);renderProfissionais();updateSelects();
+}
+
+function updateSelects(){
+  ['h-prof','hist-prof'].forEach(id=>{
+    const s=document.getElementById(id);const v=s.value;
+    s.innerHTML='<option value="">Selecione</option>'+profissionais.map(p=>`<option value="${p.id}">${p.nome}</option>`).join('');s.value=v;
+  });
+  ['h-pac','hist-pac'].forEach(id=>{
+    const s=document.getElementById(id);const v=s.value;
+    s.innerHTML='<option value="">Selecione</option>'+pacientes.map(p=>`<option value="${p.id}">${p.nome}</option>`).join('');s.value=v;
+  });
+}
+
+function updateCalcSelects(){
+  const cp=document.getElementById('calc-pac');const vp=cp.value;
+  cp.innerHTML='<option value="">Selecione</option>'+pacientes.map(p=>`<option value="${p.id}">${p.nome}</option>`).join('');cp.value=vp;
+  const cr=document.getElementById('calc-prof');const vr=cr.value;
+  cr.innerHTML='<option value="">Selecione</option>'+profissionais.map(p=>`<option value="${p.id}">${p.nome}</option>`).join('');cr.value=vr;
+}
+
+function timeToMin(t){const[h,m]=t.split(':').map(Number);return h*60+m}
+
+function getDiasSelecionados(){
+  return DIAS.filter(d=>document.getElementById('cb-'+d.key).checked).map(d=>({
+    key:d.key,label:d.label,jsDay:d.jsDay,
+    inicio:document.getElementById('ini-'+d.key).value,
+    fim:document.getElementById('fim-'+d.key).value
+  }));
+}
+
+function hasConflictSemanal(profId,diasNovos,excludeId=null){
+  const conflitos=[];
+  horarios.filter(h=>h.profId==profId&&h.id!==excludeId).forEach(h=>{
+    h.dias.forEach(dEx=>{diasNovos.forEach(dNov=>{
+      if(dEx.key===dNov.key){
+        const s1=timeToMin(dNov.inicio),e1=timeToMin(dNov.fim),s2=timeToMin(dEx.inicio),e2=timeToMin(dEx.fim);
+        if(s1<e2&&e1>s2)conflitos.push(`${dNov.label}: ${dNov.inicio}–${dNov.fim} conflita com ${h.pacNome} (${dEx.inicio}–${dEx.fim})`);
+      }
+    });});
+  });
+  return conflitos;
+}
+
+function addHorario(){
+  const profId=document.getElementById('h-prof').value;
+  const pacId=document.getElementById('h-pac').value;
+  const valor=document.getElementById('h-valor').value;
+  const tipo=document.getElementById('h-tipo').value;
+  const obs=document.getElementById('h-obs').value.trim();
+  if(!profId||!pacId){showAlert('h-alert','Selecione o profissional e o paciente.');return}
+  const dias=getDiasSelecionados();
+  if(!dias.length){showAlert('h-alert','Selecione ao menos um dia da semana.');return}
+  for(const d of dias){if(timeToMin(d.inicio)>=timeToMin(d.fim)){showAlert('h-alert',`${d.label}: início deve ser anterior ao término.`);return}}
+  const conflitos=hasConflictSemanal(profId,dias);
+  if(conflitos.length){showAlert('h-alert','Conflito detectado:<br>'+conflitos.join('<br>'));return}
+  const prof=profissionais.find(p=>p.id==profId);
+  const pac=pacientes.find(p=>p.id==pacId);
+  horarios.push({id:Date.now(),profId,pacId,dias,valor:valor||'',tipo,obs,profNome:prof.nome,pacNome:pac.nome});
+  document.getElementById('h-prof').value='';document.getElementById('h-pac').value='';
+  document.getElementById('h-valor').value='';document.getElementById('h-obs').value='';
+  document.getElementById('h-tipo').value='Consulta';
+  DIAS.forEach(d=>{
+    document.getElementById('cb-'+d.key).checked=false;
+    document.getElementById('ini-'+d.key).disabled=true;document.getElementById('fim-'+d.key).disabled=true;
+    document.getElementById('row-'+d.key).classList.remove('active-row');
+    document.getElementById('ini-'+d.key).value='08:00';document.getElementById('fim-'+d.key).value='18:00';
+  });
+  showAlert('h-alert','Agendamento salvo com sucesso!','success');
+  renderHorarios();
+}
+function renderHorarios(){
+  const el=document.getElementById('h-list');
+  if(!horarios.length){el.innerHTML='<p class="empty">Nenhum agendamento.</p>';return}
+  el.innerHTML=`<table><thead><tr><th>Profissional</th><th>Paciente</th><th>Dias e horários</th><th>Tipo</th><th>Valor</th><th>Obs.</th><th></th></tr></thead><tbody>${horarios.map(h=>`
+    <tr><td>${h.profNome}</td><td>${h.pacNome}</td>
+    <td><div class="day-chips">${h.dias.map(d=>`<span class="day-chip">${d.label.substring(0,3)} ${d.inicio}–${d.fim}</span>`).join('')}</div></td>
+    <td><span class="tag tag-blue">${h.tipo}</span></td>
+    <td style="white-space:nowrap">${fmtValor(h.valor)}</td>
+    <td style="color:#888;font-size:12px">${h.obs||'—'}</td>
+    <td><button class="btn btn-danger btn-sm" onclick="delHorario(${h.id})">Remover</button></td></tr>`).join('')}</tbody></table>`;
+}
+function delHorario(id){
+  if(!confirm('Remover este agendamento?'))return;
+  horarios=horarios.filter(h=>h.id!==id);renderHorarios();
+}
+
+function onCalcChange(){renderCalculo();}
+function recalcNF(){
+  const nf=parseFloat(document.getElementById('calc-nf').value)||0;
+  if(!calcSessoes.length)return;
+  const sessNorm=calcSessoes.filter(s=>!s.feriado).length;
+  const valorUnit=sessNorm>0?(nf/sessNorm):0;
+  renderFinanceiro(nf,valorUnit,sessNorm);
+}
+
+function renderCalculo(){
+  const pacId=document.getElementById('calc-pac').value;
+  const profId=document.getElementById('calc-prof').value;
+  const iniStr=document.getElementById('calc-ini').value;
+  const fimStr=document.getElementById('calc-fim').value;
+  const nf=parseFloat(document.getElementById('calc-nf').value)||0;
+  const result=document.getElementById('calc-result');
+  if(!pacId||!profId||!iniStr||!fimStr){result.style.display='none';return}
+  if(iniStr>fimStr){showAlert('calc-alert','A data de início deve ser anterior à data final.');result.style.display='none';return}
+  document.getElementById('calc-alert').innerHTML='';
+  const agendamento=horarios.find(h=>h.profId==profId&&h.pacId==pacId);
+  if(!agendamento){showAlert('calc-alert','Nenhum agendamento encontrado para este profissional e paciente.');result.style.display='none';return}
+  const diasAgendados=agendamento.dias.map(d=>{
+    const ref=DIAS.find(r=>r.key===d.key);
+    return{...d,jsDay:ref?ref.jsDay:null};
+  }).filter(d=>d.jsDay!==null);
+  const sessoes=[];
+  const cur=new Date(iniStr+'T12:00:00');
+  const end=new Date(fimStr+'T12:00:00');
+  while(cur<=end){
+    const jsDay=cur.getDay();
+    const match=diasAgendados.find(d=>d.jsDay===jsDay);
+    if(match){
+      const dataStr=dateToStr(cur);
+      const ferDesc=getFeriadoDesc(dataStr);
+      sessoes.push({data:dataStr,dataFmt:fmtDataFull(new Date(cur)),diaNome:match.label,inicio:match.inicio,fim:match.fim,feriado:!!ferDesc,feriadoDesc:ferDesc||''});
+    }
+    cur.setDate(cur.getDate()+1);
+  }
+  calcSessoes=sessoes;
+  const totalSess=sessoes.length;
+  const sessFeriado=sessoes.filter(s=>s.feriado).length;
+  const sessNorm=totalSess-sessFeriado;
+  const valorUnit=sessNorm>0&&nf>0?(nf/sessNorm):agendamento.valor?parseFloat(agendamento.valor):0;
+  document.getElementById('calc-stats').innerHTML=`
+    <div class="stat"><div class="stat-num">${totalSess}</div><div class="stat-lbl">Total de sessões</div></div>
+    <div class="stat"><div class="stat-num" style="color:#1D9E75">${sessNorm}</div><div class="stat-lbl">Sessões normais</div></div>
+    <div class="stat"><div class="stat-num" style="color:#BA7517">${sessFeriado}</div><div class="stat-lbl">Em feriados</div></div>
+    <div class="stat"><div class="stat-num" style="color:#185FA5">${agendamento.dias.length}</div><div class="stat-lbl">Dias por semana</div></div>`;
+  renderSessoesTable(sessoes);
+  renderFinanceiro(nf,valorUnit,sessNorm);
+  result.style.display='block';
+}
+function renderSessoesTable(sessoes){
+  const el=document.getElementById('calc-table');
+  if(!sessoes.length){el.innerHTML='<p class="empty">Nenhuma sessão encontrada no período.</p>';return}
+  const filtered=mostrarFeriados?sessoes:sessoes.filter(s=>!s.feriado);
+  el.innerHTML=`<table><thead><tr><th>#</th><th>Data</th><th>Dia da semana</th><th>Horário</th><th>Status</th></tr></thead><tbody>${filtered.map((s,i)=>`
+    <tr class="${s.feriado?'sessao-row-feriado':''}">
+      <td style="color:#888;font-size:12px">${i+1}</td>
+      <td style="font-weight:500">${s.dataFmt}</td>
+      <td>${s.diaNome}</td>
+      <td>${s.inicio} – ${s.fim}</td>
+      <td>${s.feriado?`<span class="tag tag-amber">${s.feriadoDesc}</span>`:'<span class="tag tag-teal">Normal</span>'}</td>
+    </tr>`).join('')}</tbody></table>`;
+}
+function renderFinanceiro(nf,valorUnit,sessNorm){
+  const el=document.getElementById('calc-financeiro');
+  const totalCalc=valorUnit*sessNorm;
+  el.innerHTML=`<div class="nf-info">
+    <div class="nf-row"><span>Valor da NF</span><strong>${fmtValor(nf||0)}</strong></div>
+    <div class="nf-row"><span>Sessões normais (base de cálculo)</span><span>${sessNorm}</span></div>
+    <div class="nf-row"><span>Valor por sessão</span><span>${fmtValor(valorUnit)}</span></div>
+    <div class="nf-row nf-row-bold"><span>Total calculado</span><strong>${fmtValor(totalCalc)}</strong></div>
+  </div>`;
+}
+function toggleFeriados(){mostrarFeriados=!mostrarFeriados;renderSessoesTable(calcSessoes);}
+function exportCalcCSV(){
+  if(!calcSessoes.length){alert('Nenhuma sessão para exportar.');return}
+  const rows=[['#','Data','Dia da semana','Início','Término','Status','Feriado'],...calcSessoes.map((s,i)=>[i+1,s.dataFmt,s.diaNome,s.inicio,s.fim,s.feriado?'Feriado':'Normal',s.feriadoDesc||''])];
+  const csv=rows.map(r=>r.map(v=>`"${v}"`).join(',')).join('\n');
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,\uFEFF'+encodeURIComponent(csv);
+  a.download='calculo_sessoes.csv';a.click();
+}
+
+function renderConflitos(){
+  document.getElementById('conf-stats').innerHTML=`
+    <div class="stat"><div class="stat-num">${horarios.length}</div><div class="stat-lbl">Agendamentos</div></div>
+    <div class="stat"><div class="stat-num">${profissionais.length}</div><div class="stat-lbl">Profissionais</div></div>
+    <div class="stat"><div class="stat-num">${pacientes.length}</div><div class="stat-lbl">Pacientes</div></div>`;
+  const confEl=document.getElementById('conf-list');
+  if(!horarios.length){confEl.innerHTML='<p class="empty">Nenhum agendamento para verificar.</p>';return}
+  let rows='';
+  profissionais.forEach(prof=>{
+    const phors=horarios.filter(h=>h.profId==prof.id);if(!phors.length)return;
+    const conflitos=[];
+    for(let i=0;i<phors.length;i++)for(let j=i+1;j<phors.length;j++){
+      phors[i].dias.forEach(di=>{phors[j].dias.forEach(dj=>{
+        if(di.key===dj.key){
+          const s1=timeToMin(di.inicio),e1=timeToMin(di.fim),s2=timeToMin(dj.inicio),e2=timeToMin(dj.fim);
+          if(s1<e2&&e1>s2)conflitos.push(`${di.label}: ${phors[i].pacNome} (${di.inicio}–${di.fim}) x ${phors[j].pacNome} (${dj.inicio}–${dj.fim})`);
+        }
+      });});
+    }
+    rows+=`<tr><td>${prof.nome}</td><td><span class="tag tag-teal">${prof.esp}</span></td><td>${phors.length} agendamento(s)</td><td>${conflitos.length?`<span class="conflict-badge">${conflitos.length} conflito(s)</span>`:`<span class="ok-badge">Sem conflitos</span>`}</td></tr>`;
+    conflitos.forEach(c=>{rows+=`<tr style="background:#FAECE7"><td colspan="4" style="font-size:12px;color:#D85A30;padding:4px 10px;">${c}</td></tr>`});
+  });
+  confEl.innerHTML=rows?`<table><thead><tr><th>Profissional</th><th>Especialidade</th><th>Agendamentos</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table>`:'<p class="empty">Cadastre profissionais e agendamentos para ver a análise.</p>';
+  document.getElementById('feriado-conf-list').innerHTML='<p class="empty">Verificação de feriados não se aplica a agendamentos semanais recorrentes.</p>';
+}
+
+function renderHistorico(){
+  const profF=document.getElementById('hist-prof').value;
+  const pacF=document.getElementById('hist-pac').value;
+  let dados=[...horarios];
+  if(profF)dados=dados.filter(h=>h.profId==profF);
+  if(pacF)dados=dados.filter(h=>h.pacId==pacF);
+  const el=document.getElementById('hist-list');
+  el.innerHTML=dados.length?`<table><thead><tr><th>Profissional</th><th>Paciente</th><th>Dias e horários</th><th>Tipo</th><th>Valor</th><th>Obs.</th></tr></thead><tbody>${dados.map(h=>`
+    <tr><td>${h.profNome}</td><td>${h.pacNome}</td>
+    <td><div class="day-chips">${h.dias.map(d=>`<span class="day-chip">${d.label.substring(0,3)} ${d.inicio}–${d.fim}</span>`).join('')}</div></td>
+    <td><span class="tag tag-blue">${h.tipo}</span></td>
+    <td>${fmtValor(h.valor)}</td>
+    <td style="color:#888;font-size:12px">${h.obs||'—'}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">Nenhum registro encontrado.</p>';
+}
+
+function renderFeriados(){
+  document.getElementById('fer-list').innerHTML=feriados.sort((a,b)=>a.data.localeCompare(b.data)).map(f=>`<span class="holiday-chip">${fmtData(f.data)} — ${f.desc} <span onclick="delFeriado('${f.data}')" style="cursor:pointer;font-size:15px;margin-left:4px" title="Remover">×</span></span>`).join('');
+}
+function addFeriado(){
+  const data=document.getElementById('fer-data').value;
+  const desc=document.getElementById('fer-desc').value.trim();
+  if(!data||!desc)return;
+  if(feriados.some(f=>f.data===data)){alert('Data já cadastrada como feriado.');return}
+  feriados.push({data,desc});
+  document.getElementById('fer-data').value='';document.getElementById('fer-desc').value='';
+  renderFeriados();
+}
+function delFeriado(data){feriados=feriados.filter(f=>f.data!==data);renderFeriados();}
+
+function exportCSV(){
+  if(!horarios.length){alert('Nenhum dado para exportar.');return}
+  const rows=[['Profissional','Especialidade','Paciente','Dias','Tipo','Valor','Obs'],...horarios.map(h=>{
+    const prof=profissionais.find(p=>p.id==h.profId);
+    const diasStr=h.dias.map(d=>`${d.label} ${d.inicio}-${d.fim}`).join(' | ');
+    return[h.profNome,prof?prof.esp:'',h.pacNome,diasStr,h.tipo,h.valor?parseFloat(h.valor).toFixed(2):'',h.obs||''];
+  })];
+  const csv=rows.map(r=>r.map(v=>`"${v}"`).join(',')).join('\n');
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,\uFEFF'+encodeURIComponent(csv);
+  a.download='historico_clinica.csv';a.click();
+}
+
+buildWeekGrid();
+renderPacientes();renderProfissionais();renderHorarios();renderFeriados();
+</script>
+</body>
+</html>
